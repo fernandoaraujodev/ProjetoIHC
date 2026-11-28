@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo B-GC6 · Página inicial do Claude</title>
+<style>
+  :root{--bg:#faf9f5;--side:#f0eee6;--card:#ffffff;--ink:#1f1e1d;--muted:#6b6862;--line:#e3dfd5;--accent:#c96442;--accent-soft:#f6e3da;--ok:#3b7a57;--err:#a13d2d;--radius:14px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:flex;flex-direction:column;font-size:15px}
+  button,select,textarea{font:inherit}
+  .banner{background:#fff4d6;border-bottom:1px solid #ecd9a0;padding:8px 16px;font-size:13px;color:#6b5210;text-align:center}
+  .app{flex:1;display:flex;min-height:0}
+  aside.side{width:270px;background:var(--side);border-right:1px solid var(--line);padding:16px;overflow-y:auto;flex-shrink:0}
+  .btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;cursor:pointer;color:var(--ink);min-height:40px}
+  .btn:hover{border-color:#cfc8b8}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+  .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:#7a3a22}
+  .btn:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #7aa7ff;outline-offset:2px}
+  .side h4{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 4px 8px;display:flex;align-items:center;gap:6px}
+  .side .item{padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--ink);display:block;font-size:14px}
+  .side .item:hover{background:#e7e3d7}
+  .qhelp{position:relative;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#d8d2c3;font-size:12px;cursor:help;color:#333}
+  .qhelp span{display:none;position:absolute;left:24px;top:-6px;width:230px;background:var(--ink);color:#fff;padding:10px;border-radius:8px;font-size:12.5px;line-height:1.4;text-transform:none;letter-spacing:0;font-weight:400;z-index:5}
+  .qhelp:hover span,.qhelp:focus span{display:block}
+  .proj-card{background:var(--card);border:1px dashed #cfc8b8;border-radius:10px;padding:10px;font-size:13px;color:var(--muted);margin-top:8px;line-height:1.45}
+  .proj-card strong{color:var(--ink)}
+  main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+  header.top{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);gap:8px;flex-wrap:wrap}
+  header.top .title{font-weight:600}
+  .wrap{flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;align-items:center}
+  .home{margin-top:6vh;text-align:center;width:100%;max-width:720px}
+  .home h1{font-family:Georgia,serif;font-weight:500;font-size:30px;margin:0 0 22px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+  .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-size:13.5px;cursor:pointer}
+  .chip:hover{border-color:var(--accent)}
+  .thread{width:100%;max-width:760px;display:flex;flex-direction:column;gap:14px}
+  .msg{padding:12px 16px;border-radius:var(--radius);line-height:1.5;max-width:92%}
+  .msg.user{background:#ebe7dc;align-self:flex-end}
+  .msg.bot{background:var(--card);border:1px solid var(--line);align-self:flex-start;width:100%}
+  .badge{display:inline-block;font-size:12px;background:var(--accent-soft);color:#7a3a22;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+  .status{font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:8px}
+  .spinner{width:12px;height:12px;border:2px solid #cfc8b8;border-top-color:var(--accent);border-radius:50%;animation:spin 0.9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .errbox{border:1px solid #e7b9ae;background:#fbeeea;border-radius:10px;padding:12px;color:var(--err);font-size:14px}
+  .errbox p{margin:0 0 10px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .composer{width:100%;max-width:760px;margin:0 auto;padding:0 24px 20px;position:relative}
+  .hint{min-height:0;margin-bottom:8px;font-size:13.5px}
+  .hint .sug{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--accent-soft);border-radius:10px;padding:8px 10px;color:#5a2e1c}
+  .hint .sug button{border:none;background:var(--card);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px;min-height:34px}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  textarea{width:100%;border:none;resize:none;outline:none;background:transparent;min-height:56px;font-size:16px;color:var(--ink)}
+  .toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+  .toolbar .sp{flex:1}
+  .toolbar .btn{padding:6px 10px;min-height:34px;font-size:13px}
+  .toolbar select{border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff;min-height:34px}
+  .files{font-size:13px;color:var(--muted);margin-top:6px}
+  .notice{font-size:12.5px;color:var(--muted);text-align:center;margin-top:8px}
+  /* voice panel */
+  .voice{position:fixed;inset:0;background:rgba(31,30,29,.45);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+  .voice[hidden],.modal[hidden],.drawer[hidden]{display:none}
+  .voice .card{background:var(--card);border-radius:18px;padding:24px;width:min(460px,100%)}
+  .voice h3{margin:0 0 4px;font-family:Georgia,serif;font-weight:500}
+  .voice .state{display:flex;align-items:center;gap:10px;margin:14px 0;font-weight:600}
+  .pulse{width:14px;height:14px;border-radius:50%;background:var(--accent);animation:pulse 1.2s infinite}
+  .pulse.paused{background:#b9b3a4;animation:none}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.5}}
+  .transcript{background:#f7f5ef;border-radius:10px;padding:12px;min-height:64px;font-size:15px;color:var(--ink)}
+  .voice .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+  /* tutorial modal */
+  .modal{position:fixed;inset:0;background:rgba(31,30,29,.45);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
+  .modal .card{background:var(--card);border-radius:18px;padding:24px;width:min(460px,100%)}
+  .modal h3{margin:0 0 8px;font-family:Georgia,serif;font-weight:500}
+  .modal p{line-height:1.5;color:#3d3c3a}
+  .dots{display:flex;gap:6px;margin:14px 0}
+  .dots i{width:8px;height:8px;border-radius:50%;background:#d8d2c3}
+  .dots i.on{background:var(--accent)}
+  .modal .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .modal label{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+  /* help drawer */
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(360px,100%);background:var(--card);border-left:1px solid var(--line);box-shadow:-4px 0 16px rgba(0,0,0,.08);padding:20px;z-index:25;overflow-y:auto}
+  .drawer h3{margin-top:0;font-family:Georgia,serif;font-weight:500}
+  .drawer .item{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;cursor:pointer;background:#fff;width:100%;text-align:left}
+  .drawer .item b{display:block;margin-bottom:3px}
+  .drawer .item span{font-size:13px;color:var(--muted)}
+  .sr{position:absolute;left:-9999px}
+  @media (max-width:760px){aside.side{display:none}.composer{padding:0 12px 16px}}
+</style>
+</head>
+<body>
+<div class="banner">Protótipo acadêmico do Grupo B-GC6 (UFABC · IHC). Proposta de intervenção, sem relação com o produto oficial e sem validação com usuários.</div>
+
+<div class="app">
+  <aside class="side" aria-label="Navegação">
+    <button class="btn primary" style="width:100%" id="novoChat">+ Novo chat</button>
+
+    <h4>Projetos
+      <span class="qhelp" tabindex="0" aria-label="Ajuda sobre Projetos">?<span>Projetos reúnem arquivos e instruções de um trabalho, para você reutilizá-los em várias conversas.</span></span>
+    </h4>
+    <div class="proj-card">
+      <strong>Reúna arquivos e instruções deste trabalho em um Projeto.</strong><br>
+      Exemplo: "TCC de história" com artigos e regras de formatação.
+    </div>
+    <a class="item" href="#" onclick="event.preventDefault();toast('Abriria a lista de Projetos (protótipo).')">Ver projetos</a>
+    <button class="btn" style="width:100%;margin-top:6px" onclick="toast('Abriria a criação de Projeto (protótipo).')">Criar Projeto</button>
+
+    <h4>Recentes</h4>
+    <a class="item" href="#" onclick="event.preventDefault()">Resumo de artigo</a>
+    <a class="item" href="#" onclick="event.preventDefault()">Revisão de e-mail</a>
+  </aside>
+
+  <main>
+    <header class="top">
+      <div class="title">Claude</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" onclick="openDrawer()">Ajuda e recursos</button>
+        <button class="btn" onclick="openTutorial(0)">Ver tutorial</button>
+      </div>
+    </header>
+
+    <div class="wrap" id="wrap">
+      <section class="home" id="home">
+        <h1>Como posso ajudar hoje?</h1>
+        <div class="chips">
+          <button class="chip" onclick="fillComposer('Resuma este texto em três tópicos')">Resumir um texto</button>
+          <button class="chip" onclick="fillComposer('Pesquise notícias atuais sobre energia solar no Brasil')">Buscar informações atuais</button>
+          <button class="chip" onclick="fillComposer('Quero reutilizar as mesmas instruções em várias conversas')">Reutilizar instruções</button>
+          <button class="chip" onclick="fillComposer('Gere uma versão mais curta desta resposta')">Pedir outra versão</button>
+        </div>
+      </section>
+      <section class="thread" id="thread" aria-live="polite"></section>
+    </div>
+
+    <div class="composer">
+      <div class="hint" id="hint" aria-live="polite"></div>
+      <div class="box">
+        <label class="sr" for="entrada">Escreva sua mensagem</label>
+        <textarea id="entrada" rows="2" placeholder="Escreva sua mensagem ou pergunte algo..." oninput="onTyping()"></textarea>
+        <div class="files" id="files"></div>
+        <div class="toolbar">
+          <button class="btn" onclick="anexar()">Anexar arquivo</button>
+          <button class="btn" id="btnWeb" aria-pressed="false" onclick="toggleWeb()">Pesquisa na web: desligada</button>
+          <select id="modelo" aria-label="Escolher modelo"><option>Modelo rápido</option><option>Modelo avançado</option></select>
+          <label style="font-size:13px;color:var(--muted);display:flex;gap:4px;align-items:center"><input type="checkbox" id="simErro"> Simular erro</label>
+          <span class="sp"></span>
+          <button class="btn" onclick="openVoice()">Falar com o Claude</button>
+          <button class="btn primary" onclick="enviar()">Enviar</button>
+        </div>
+      </div>
+      <div class="notice">As respostas deste protótipo são simuladas.</div>
+    </div>
+  </main>
+</div>
+
+<!-- Voice panel (Mockup 2) -->
+<div class="voice" id="voice" hidden role="dialog" aria-modal="true" aria-labelledby="vtitle">
+  <div class="card">
+    <h3 id="vtitle">Falar com o Claude</h3>
+    <div class="state"><span class="pulse" id="pulse"></span><span id="vstate">Ouvindo... clique para pausar</span></div>
+    <div class="transcript" id="transcript" aria-live="polite">Transcrição aparecerá aqui</div>
+    <p class="notice" style="text-align:left">Ditado converte fala em texto. Conversa por voz responde em áudio. Este painel mostra o primeiro caso.</p>
+    <div class="row">
+      <button class="btn" id="vPause" onclick="togglePause()">Pausar</button>
+      <button class="btn" onclick="cancelVoice()">Cancelar</button>
+      <button class="btn primary" onclick="sendVoice()">Enviar transcrição</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tutorial pop-up (Golfo de execução, mini tutorial) -->
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="card">
+    <h3 id="mtitle"></h3>
+    <p id="mtext"></p>
+    <div class="dots" id="mdots"></div>
+    <div class="row">
+      <label><input type="checkbox" id="naoMostrar"> Não mostrar novamente</label>
+      <div style="display:flex;gap:8px">
+        <button class="btn ghost" onclick="closeTutorial()">Pular</button>
+        <button class="btn" id="mPrev" onclick="step(-1)">Voltar</button>
+        <button class="btn primary" id="mNext" onclick="step(1)">Próximo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Help drawer (central de ajuda, sugestões de recursos) -->
+<div class="drawer" id="drawer" hidden aria-label="Ajuda e recursos">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h3>Ajuda e recursos</h3><button class="btn ghost" onclick="closeDrawer()">Fechar</button></div>
+  <p class="notice" style="text-align:left">Escolha um recurso para ver como usá-lo.</p>
+  <button class="item" onclick="helpTopic('Projetos','Crie um Projeto, adicione arquivos e instruções, e inicie novas conversas dentro dele.')"><b>Projetos</b><span>Reutilize arquivos e instruções em várias conversas.</span></button>
+  <button class="item" onclick="helpTopic('Voz','Toque em Falar com o Claude. Enquanto ouve, o estado aparece na tela. Pause ou cancele quando quiser.')"><b>Falar com o Claude</b><span>Entrada por voz com estado visível e controle de interrupção.</span></button>
+  <button class="item" onclick="helpTopic('Pesquisa na web','Ative Pesquisa na web para buscar informações atuais. Quando estiver em uso, a resposta indica a fonte.')"><b>Pesquisa na web</b><span>Busque informações atuais e veja quando ela foi usada.</span></button>
+  <button class="item" onclick="helpTopic('Outra versão','Use Gerar nova resposta abaixo de uma resposta, ou Editar pergunta para reformular sem reescrever tudo.')"><b>Outra versão da resposta</b><span>Gere nova resposta sem reescrever a pergunta.</span></button>
+  <div id="helpOut" class="proj-card" hidden></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let webOn = false, attached = [], recognition = null;
+
+function toast(msg){
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1f1e1d;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:50';
+  document.body.appendChild(t); setTimeout(()=>t.remove(), 2600);
+}
+
+/* ---------- Tutorial guiado (pop-ups) ---------- */
+const steps = [
+  {t:'Bem-vindo ao Claude', x:'Escreva sua pergunta na caixa de texto. Para começar, use uma das sugestões acima.'},
+  {t:'Projetos', x:'Projetos guardam arquivos e instruções de um trabalho. Assim, você não precisa repeti-los em cada conversa.'},
+  {t:'Falar com o Claude', x:'O botão de voz mostra quando o Claude está ouvindo. Você pode pausar ou cancelar a qualquer momento.'}
+];
+let cur = 0;
+function openTutorial(i){ cur = i||0; renderStep(); $('modal').hidden=false; $('mNext').focus(); }
+function renderStep(){
+  $('mtitle').textContent = steps[cur].t;
+  $('mtext').textContent = steps[cur].x;
+  $('mdots').innerHTML = steps.map((_,i)=>`<i class="${i===cur?'on':''}"></i>`).join('');
+  $('mPrev').style.visibility = cur===0?'hidden':'visible';
+  $('mNext').textContent = cur===steps.length-1 ? 'Concluir' : 'Próximo';
+}
+function step(d){
+  if(cur+d>=steps.length){ closeTutorial(); return; }
+  cur = Math.max(0, cur+d); renderStep();
+}
+function closeTutorial(){
+  if($('naoMostrar').checked){ try{ localStorage.setItem('b-gc6-tutorial','1') }catch(e){} }
+  $('modal').hidden = true; $('entrada').focus();
+}
+
+/* ---------- Sugestões contextuais (autoreconhecimento de funções) ---------- */
+const sugestoes = [
+  {k:['resum'], label:'Resumir texto', ação:()=>{ $('entrada').value = 'Resuma este texto em três tópicos: '; $('entrada').focus(); }},
+  {k:['pesquis','atual','notícia','hoje'], label:'Ativar pesquisa na web', ação:()=>{ if(!webOn) toggleWeb(); $('entrada').focus(); }},
+  {k:['arquivo','pdf','anex','documento'], label:'Anexar arquivo', ação:()=>anexar()},
+  {k:['falar','voz','ditar','ditado'], label:'Abrir Falar com o Claude', ação:()=>openVoice()},
+  {k:['reutiliz','sempre','várias conversas','instruç'], label:'Criar um Projeto', ação:()=>toast('Abriria a criação de Projeto (protótipo).')},
+  {k:['outra versão','reescrev','mais curta','outra forma'], label:'Gerar nova resposta', ação:()=>toast('Gera outra versão sem reescrever a pergunta (protótipo).')}
+];
+function onTyping(){
+  const v = $('entrada').value.toLowerCase();
+  const found = sugestoes.filter(s => v.length>3 && s.k.some(k => v.includes(k))).slice(0,2);
+  if(!found.length){ $('hint').innerHTML=''; return; }
+  $('hint').innerHTML = `<div class="sug"><span>Você pode usar:</span>` +
+    found.map((s,i)=>`<button onclick="sugestoes[${sugestoes.indexOf(s)}].ação()">${s.label}</button>`).join('') + `</div>`;
+}
+function fillComposer(txt){ $('entrada').value = txt; $('entrada').focus(); onTyping(); }
+
+/* ---------- Ferramentas ---------- */
+function toggleWeb(){
+  webOn = !webOn;
+  $('btnWeb').setAttribute('aria-pressed', String(webOn));
+  $('btnWeb').textContent = 'Pesquisa na web: ' + (webOn?'ligada':'desligada');
+  toast(webOn ? 'Pesquisa na web ativa nesta conversa.' : 'Pesquisa na web desligada.');
+}
+function anexar(){
+  attached = ['artigo_base.pdf'];
+  $('files').textContent = 'Anexado: ' + attached.join(', ') + ' (protótipo)';
+}
+
+/* ---------- Conversa ---------- */
+function addMsg(html, cls){
+  const d = document.createElement('div'); d.className = 'msg ' + cls; d.innerHTML = html;
+  $('thread').appendChild(d); $('wrap').scrollTop = $('wrap').scrollHeight; return d;
+}
+function enviar(){
+  const txt = $('entrada').value.trim();
+  if(!txt) { toast('Escreva uma mensagem antes de enviar.'); return; }
+  $('home').style.display='none';
+  addMsg(escapeHtml(txt), 'user');
+  $('entrada').value=''; $('hint').innerHTML='';
+  const bot = addMsg(`<div class="status"><span class="spinner"></span><span id="st">Processando sua pergunta...</span></div>`, 'bot');
+  const steps2 = [];
+  if(attached.length) steps2.push('Lendo o arquivo anexado...');
+  if(webOn) steps2.push('Pesquisando na web...');
+  let i = 0;
+  const tick = () => {
+    if(i < steps2.length){ bot.querySelector('#st').textContent = steps2[i++]; setTimeout(tick, 900); }
+    else finish(bot, txt);
+  };
+  setTimeout(tick, 600);
+}
+function finish(bot, txt){
+  if($('simErro').checked && webOn){
+    bot.innerHTML = `<div class="errbox"><p><strong>Não foi possível pesquisar na web agora.</strong> O que isso significa: a busca falhou, e sua pergunta foi mantida. Nenhuma resposta foi gerada sem fonte.</p>
+      <div class="actions"><button class="btn primary" onclick="retry(this)">Tentar novamente</button><button class="btn" onclick="semWeb(this)">Responder sem pesquisa</button></div></div>`;
+    bot.dataset.q = txt; return;
+  }
+  renderAnswer(bot, txt, webOn);
+}
+function renderAnswer(bot, txt, usedWeb){
+  bot.innerHTML = `${usedWeb?'<span class="badge">Pesquisa na web usada</span>':''}${attached.length?'<span class="badge">Arquivo lido: '+attached[0]+'</span>':''}
+    <p style="margin:6px 0 0">Resposta simulada para: <em>${escapeHtml(txt.slice(0,120))}</em>. Em um protótipo real, aqui apareceria o conteúdo gerado pelo modelo.</p>
+    <div class="actions"><button class="btn" onclick="novaVersao(this)">Gerar nova resposta</button><button class="btn" onclick="editarPergunta(this)">Editar pergunta</button></div>`;
+  $('wrap').scrollTop = $('wrap').scrollHeight;
+}
+function retry(btn){ const bot = btn.closest('.msg'); bot.innerHTML = `<div class="status"><span class="spinner"></span>Tentando novamente...</div>`; setTimeout(()=>renderAnswer(bot, bot.dataset.q||'', true), 900); }
+function semWeb(btn){ const bot = btn.closest('.msg'); renderAnswer(bot, bot.dataset.q||'', false); }
+function novaVersao(btn){ const bot = btn.closest('.msg'); bot.querySelector('p').innerHTML = 'Nova versão simulada, mais curta: resposta reformulada sem reescrever a pergunta.'; }
+function editarPergunta(btn){
+  const bot = btn.closest('.msg'); const prev = bot.previousElementSibling;
+  $('entrada').value = prev ? prev.textContent : ''; $('entrada').focus(); toast('Pergunta carregada para edição.');
+}
+function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- Voz (Mockup 2) ---------- */
+const frase = 'resuma este texto em três tópicos principais';
+let vTimer = null, vIdx = 0, paused = false;
+function openVoice(){
+  $('voice').hidden = false; paused = false; vIdx = 0;
+  $('transcript').textContent = '...'; setVoice('Ouvindo... clique para pausar', false);
+  $('vPause').textContent = 'Pausar';
+  clearInterval(vTimer);
+  vTimer = setInterval(()=>{
+    if(paused) return;
+    const words = frase.split(' ');
+    if(vIdx < words.length){ vIdx++; $('transcript').textContent = '“' + words.slice(0,vIdx).join(' ') + '”'; }
+  }, 450);
+}
+function setVoice(txt, isPaused){ $('vstate').textContent = txt; $('pulse').classList.toggle('paused', isPaused); }
+function togglePause(){
+  paused = !paused;
+  setVoice(paused ? 'Pausado. Clique em retomar para continuar.' : 'Ouvindo... clique para pausar', paused);
+  $('vPause').textContent = paused ? 'Retomar' : 'Pausar';
+}
+function closeVoice(){ clearInterval(vTimer); $('voice').hidden = true; }
+function cancelVoice(){ closeVoice(); toast('Entrada por voz cancelada. Nada foi enviado.'); }
+function sendVoice(){
+  const t = $('transcript').textContent.replace(/[“”]/g,'').trim();
+  closeVoice();
+  if(t && t !== '...'){ $('entrada').value = t; enviar(); }
+  else toast('Nenhuma fala captada.');
+}
+
+/* ---------- Ajuda ---------- */
+function openDrawer(){ $('drawer').hidden=false; }
+function closeDrawer(){ $('drawer').hidden=true; }
+function helpTopic(t, txt){ const o=$('helpOut'); o.hidden=false; o.innerHTML = `<strong>${t}</strong><br>${txt}`; }
+
+/* ---------- Inicialização ---------- */
+window.addEventListener('keydown', e => {
+  if(e.key==='Escape'){ if(!$('voice').hidden) cancelVoice(); if(!$('modal').hidden) closeTutorial(); if(!$('drawer').hidden) closeDrawer(); }
+  if(e.key==='Enter' && !e.shiftKey && document.activeElement===$('entrada')){ e.preventDefault(); enviar(); }
+});
+$('novoChat').onclick = () => { $('thread').innerHTML=''; $('home').style.display=''; attached=[]; $('files').textContent=''; };
+(function init(){
+  let seen = false; try{ seen = localStorage.getItem('b-gc6-tutorial')==='1' }catch(e){}
+  if(!seen) setTimeout(()=>openTutorial(0), 300);
+})();
+</script>
+</body>
+</html>
